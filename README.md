@@ -1,62 +1,78 @@
-# 🧠 MiniNB — AI Personal Knowledge & Productivity Assistant
+# 🧠 MiniNB — Your Mini Second Brain
 
-An AI-powered personal knowledge management app that lets you capture notes, chat with your knowledge base, and extract action items — all powered by Groq's Llama 3.3 70B model.
+An AI-powered personal knowledge & productivity assistant built with **Streamlit** and **Groq (LLaMA 3.3 70B)**.
+
+Capture notes → AI auto-tags them → Chat with your notes → Extract action items.
+
+---
 
 ## Features
 
-### Core Features
-1. **Note Capture** — Write a note and the AI auto-generates tags and a category (idea/task/journal/reference). Notes are stored with timestamps and displayed in a filterable sidebar.
-2. **Chat With Your Notes (RAG-lite)** — Ask questions about your notes. The AI answers ONLY from your stored notes, citing sources. If the answer isn't in your notes, it tells you honestly.
-3. **Extract Action Items** — One-click extraction of all tasks and to-dos across your notes, rendered as an interactive checklist with progress tracking.
-
-### Priority Additions
-4. **Related Notes Surfacing** — When saving a new note, the AI identifies related existing notes and shows the connections.
-5. **Grounding Indicator** — Each chat response shows a green dot (answer found in notes) or gray dot (not found), so you know when the AI is grounded.
-6. **Weekly Summary** — Generate a concise digest of themes and topics from your past week's notes.
+| Feature | Description |
+|---|---|
+| **📝 Note Capture** | Save free-form notes; AI auto-generates tags and category (idea / task / journal / reference) |
+| **📚 Note List** | Browse all notes newest-first, filter by category, expand to see details |
+| **💬 Chat With Notes** | Ask questions about your notes — AI answers only from your saved notes (RAG-lite) |
+| **☑️ Action Items** | One-click extraction of tasks/action items from all your notes |
 
 ## Architecture
 
-- **No backend server, no database** — All notes are persisted in `localStorage`
-- **No vector DB** — Since the scale is small (personal notes), all notes are injected directly into the Groq system prompt as context (RAG-lite approach)
-- **Frontend-only API calls** — The Groq API is called directly from the browser via `fetch`
-- **Stack**: React + Vite + Tailwind CSS v4
+```
+┌─────────────┐     ┌────────────┐     ┌──────────┐
+│  Streamlit   │────▶│  Groq API  │     │notes.json│
+│  (app.py)    │◀────│ LLaMA 3.3  │     │ (local)  │
+└──────┬───────┘     └────────────┘     └─────┬────┘
+       │            auto-tag / chat /          │
+       └───────── read & write ───────────────┘
+```
 
-## Getting Started
+- **No database** — notes are persisted to a local `notes.json` file
+- **No vector search** — all notes are injected directly into the LLM system prompt as context (RAG-lite approach)
+- **No auth** — single-user local app
 
-### Prerequisites
-- Node.js 18+
-- A [Groq API key](https://console.groq.com/) (free tier available)
+## Quick Start
 
-### Setup
 ```bash
-# 1. Install dependencies
-npm install
+# 1. Clone the repo
+git clone https://github.com/vigneshwaran484/MiniNB.git
+cd MiniNB
 
-# 2. Add your Groq API key to .env
-#    Edit the .env file and replace 'your_groq_api_key_here' with your actual key
-VITE_GROQ_API_KEY=gsk_your_actual_key_here
+# 2. Create a virtual environment (optional but recommended)
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+# venv\Scripts\activate   # Windows
 
-# 3. Run the dev server
-npm run dev
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Add your Groq API key
+cp .env.example .env
+# Edit .env and set GROQ_API_KEY=gsk_your_key_here
+
+# 5. Run the app
+streamlit run app.py
 ```
 
-The app will be available at `http://localhost:5173`.
+The app will open at **http://localhost:8501**.
 
-## Groq Model
-Uses **llama-3.3-70b-versatile** for all AI features — auto-tagging, chat, action items, related notes, and weekly summaries. Temperature is set to 0.3 for consistent, factual responses.
+## Tech Stack
 
-## Project Structure
+- **Python** + **Streamlit** — UI framework
+- **Groq SDK** — LLM inference (model: `llama-3.3-70b-versatile`)
+- **python-dotenv** — environment variable management
+- **JSON file** — local note persistence
+
+## File Structure
+
 ```
-src/
-├── main.jsx              # React entry point
-├── App.jsx               # Main app layout with two-panel design
-├── index.css             # Tailwind CSS + custom styles
-├── groq.js               # Groq API client (fetch-based)
-├── storage.js            # localStorage persistence
-└── components/
-    ├── NoteCapture.jsx   # Note input + auto-tagging + related notes
-    ├── NoteList.jsx      # Filterable note list with cards
-    ├── ChatPanel.jsx     # RAG-lite chat with grounding indicators
-    ├── ActionItems.jsx   # Task extraction + checklist
-    └── WeeklySummary.jsx # Weekly digest generator
+├── app.py             # Main application (single file)
+├── requirements.txt   # Python dependencies
+├── .env.example       # API key template
+├── .env               # Your actual API key (git-ignored)
+├── notes.json         # Auto-created on first note save (git-ignored)
+└── README.md
 ```
+
+## License
+
+MIT
